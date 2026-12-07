@@ -1,51 +1,60 @@
 import Foundation
 
+extension [Int] {
+    var product: Int {
+        self.reduce(1, *)
+    }
+}
+
+extension String {
+    var lines: [Substring] {
+        self.split(whereSeparator: \.isNewline)
+    }
+}
+
+extension Sequence where Element: Hashable {
+    func countRepetitions() -> [Element: Int] {
+        var counts = [Element: Int]()
+        for item in self {
+            counts[item, default: 0] += 1
+        }
+        return counts
+    }
+}
+
+extension [Int: Int] {
+    var maxKeyByValue: Int {
+        self.max(by: { $1.value > $0.value })!.key
+    }
+}
+
+func printListItem(index: Int, _ content: String) {
+    print("\t\(index + 1). \(content)")
+}
+
 @main
 struct Day1 {
     static func main() {
+        let fileContents: String
         do {
-            let contents = try String(contentsOfFile: "input", encoding: .utf8)
-            let lines = contents.split(whereSeparator: \.isNewline)
-            let numbers = lines.map({ Int($0)! })
-            
-            var tracker = [Int: Int]()
-
-            for number in numbers {
-                tracker[number, default: 0] += 1
-            }
-
-            var mostCommonIds: (Int, Int, Int) = (0, 0, 0)
-            var buffer: Int = 0
-            for (key, value) in tracker {
-                if value > buffer {
-                    mostCommonIds.0 = key
-                    buffer = value
-                }
-            }
-            buffer = 0
-            for (key, value) in tracker {
-                if key == mostCommonIds.0 { continue }
-                if value > buffer {
-                    mostCommonIds.1 = key
-                    buffer = value
-                }
-            }
-            buffer = 0
-            for (key, value) in tracker {
-                if [mostCommonIds.0, mostCommonIds.1].contains(key) { continue }
-                if value > buffer {
-                    mostCommonIds.2 = key
-                    buffer = value
-                }
-            }
-
-            print("#1 most common: \(mostCommonIds.0)")
-            print("#2 most common: \(mostCommonIds.1)")
-            print("#3 most common: \(mostCommonIds.2)")
-
-            print("Product = \(mostCommonIds.0 * mostCommonIds.1 * mostCommonIds.2)")
+            fileContents = try String(contentsOfFile: "input", encoding: .utf8)
         } catch {
             print("Failed to read input file: \(error)")
+            return
         }
+
+        let containerIds: [Int] = fileContents.lines.map({ Int($0)! })
+        var idCounts: [Int: Int] = containerIds.countRepetitions()
+
+        var mostCommon3Ids = [Int]()
+        print("3 most common IDs:")
+        for idx in 0..<3 {
+            let mostCommonId = idCounts.maxKeyByValue
+            mostCommon3Ids.append(mostCommonId)
+            printListItem(index: idx, "\(mostCommonId) (\(idCounts[mostCommonId]!))")
+            idCounts.removeValue(forKey: mostCommonId)
+        }
+
+        print("Product: \(mostCommon3Ids.product)")
     }
 }
