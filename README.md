@@ -3,6 +3,8 @@ My solutions to **[Advent of Code 2026](https://adventofcode.com/)**!
 
 My goal with completing these puzzles isn't necessarily to engineer really smart, efficient, optimised algorithms. Rather, my focus is more so on **software architecture** and finding **elegant** solutions to these problems.
 
+I have no guarantee that I will actually complete all 12 days, but time will tell...
+
 ## Day 1
 **Solution:** [Day1.swift](/Day1/Day1.swift)
 
