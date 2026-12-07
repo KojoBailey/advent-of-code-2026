@@ -26,6 +26,10 @@ extension [Int: Int] {
     var maxKeyByValue: Int {
         self.max(by: { $1.value > $0.value })!.key
     }
+
+    var minKeyByValue: Int {
+        self.min(by: { $1.value > $0.value })!.key
+    }
 }
 
 func printListItem(index: Int, _ content: String) {
@@ -54,7 +58,18 @@ struct Day1 {
             printListItem(index: idx, "\(mostCommonId) (\(idCounts[mostCommonId]!))")
             idCounts.removeValue(forKey: mostCommonId)
         }
+        print("Product of 3 most common: \(mostCommon3Ids.product)")
 
-        print("Product: \(mostCommon3Ids.product)")
+        print()
+        
+        var leastCommon3Ids = [Int]()
+        print("3 least common IDs:")
+        for idx in 0..<3 {
+            let leastCommonId = idCounts.minKeyByValue
+            leastCommon3Ids.append(leastCommonId)
+            printListItem(index: idx, "\(leastCommonId) (\(idCounts[leastCommonId]!))")
+            idCounts.removeValue(forKey: leastCommonId)
+        }
+        print("Product of 3 least common: \(leastCommon3Ids.product)")
     }
 }
