@@ -5,7 +5,7 @@ My goal with completing these puzzles isn't necessarily to engineer really smart
 
 I have no guarantee that I will actually complete all 12 days, but time will tell...
 
-## Day 1
+## Day 1 - Swift
 **Solution:** [Day1.swift](/Day1/Day1.swift)
 
 I was initially going to use Haskell, but upon realising I wanted to use a map, I decided I couldn't be arsed to deal with Haskell's immutability. So I instead opted to use **Swift**, a language which I've only started learning recently and want more excuses to use as it is one of the 3 languages I actually enjoy using alongside C++ and Mojo at the moment.
@@ -13,3 +13,10 @@ I was initially going to use Haskell, but upon realising I wanted to use a map, 
 [Part 1 VOD](https://youtu.be/43KTdfyIO3o)
 
 [Part 2 VOD](https://youtu.be/qGRzUbutr74)
+
+## Day 2 - Haskell
+**Solution:** [Day2.hs](/Day2/Day2.hs)
+
+I could think of a solution to this puzzle where recursion fit quite nicely, so I've used this as an opportunity to use Haskell. The code is definitely not as "nice" as I would like it to be, but given the limits of Haskell, I would say it's fine enough.
+
+[VOD](https://youtu.be/bS7x_pKDnlQ)
