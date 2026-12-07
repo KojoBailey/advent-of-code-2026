@@ -1,2 +1,15 @@
 # Advent of Code 2026
 My solutions to **[Advent of Code 2026](https://adventofcode.com/)**!
+
+My goal with completing these puzzles isn't necessarily to engineer really smart, efficient, optimised algorithms. Rather, my focus is more so on **software architecture** and finding **elegant** solutions to these problems.
+
+I have no guarantee that I will actually complete all 12 days, but time will tell...
+
+## Day 1
+**Solution:** [Day1.swift](/Day1/Day1.swift)
+
+I was initially going to use Haskell, but upon realising I wanted to use a map, I decided I couldn't be arsed to deal with Haskell's immutability. So I instead opted to use **Swift**, a language which I've only started learning recently and want more excuses to use as it is one of the 3 languages I actually enjoy using alongside C++ and Mojo at the moment.
+
+[Part 1 VOD](https://youtu.be/43KTdfyIO3o)
+
+[Part 2 VOD](https://youtu.be/qGRzUbutr74)
