@@ -50,6 +50,7 @@ struct Day1 {
         let containerIds: [Int] = fileContents.lines.map({ Int($0)! })
         var idCounts: [Int: Int] = containerIds.countRepetitions()
 
+        // Part 1
         var mostCommon3Ids = [Int]()
         print("3 most common IDs:")
         for idx in 0..<3 {
@@ -62,6 +63,7 @@ struct Day1 {
 
         print()
         
+        // Part 2
         var leastCommon3Ids = [Int]()
         print("3 least common IDs:")
         for idx in 0..<3 {
