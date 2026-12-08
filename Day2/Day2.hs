@@ -19,11 +19,11 @@ distance :: Waypoint -> Waypoint -> Int
 distance start target = (length $ takeWhile (/= target) (tail $ waypointsFrom start)) + 1
 
 totalDistance :: [Waypoint] -> Int
-totalDistance instructions = totalDistanceHelper instructions Red
-
-totalDistanceHelper :: [Waypoint] -> Waypoint -> Int
-totalDistanceHelper (x:xs) start = distance start x + totalDistanceHelper xs x
-totalDistanceHelper [] _ = 0
+totalDistance instructions = helper instructions Red
+  where
+    helper :: [Waypoint] -> Waypoint -> Int
+    helper (x:xs) start = distance start x + helper xs x
+    helper [] _ = 0
 
 charToWaypoint :: Char -> Maybe Waypoint
 charToWaypoint 'r' = Just Red
@@ -36,7 +36,7 @@ charToWaypoint _   = Nothing
 
 rearrange :: [Waypoint] -> [Waypoint]
 rearrange instructions = foldr (++) [] $ foldr
-  (\x (r : v : b : g : y : o : []) -> case x of
+  (\x [r, v, b, g, y, o] -> case x of
     Red    -> [x : r, v, b, g, y, o]
     Violet -> [r, x : v, b, g, y, o]
     Blue   -> [r, v, x : b, g, y, o]
