@@ -46,7 +46,17 @@ def countSquares(map: String, includeRotations: Bool = True) -> Int:
 			other.y == point.y and other.x > point.x
 		var isAheadOnAnyRow = lambda (other: Point) -> Bool:
 			other.y >= point.y and other.x > point.x
-		var pointsToCompare = filter(points, isAheadOnAnyRow if includeRotations else isAheadOnSameRow)
+		# Compiler bug prevents use of `filter` here, which would be cleaner:
+		# https://github.com/modular/modular/issues/7990
+		var pointsToCompare: Set[Point] = {}
+		if includeRotations:
+			for point in points:
+				if isAheadOnAnyRow(point):
+					pointsToCompare.add(point)
+		else:
+			for point in points:
+				if isAheadOnSameRow(point):
+					pointsToCompare.add(point)
 		for other in pointsToCompare:
 			var missingPoints = findMissingPoints(topLeft = point, topRight = other)
 			var doPointsFormCompleteSquare = points.issuperset({ missingPoints[0], missingPoints[1] })
