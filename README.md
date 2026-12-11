@@ -20,3 +20,10 @@ I was initially going to use Haskell, but upon realising I wanted to use a map, 
 I could think of a solution to this puzzle where recursion fit quite nicely, so I've used this as an opportunity to use Haskell. The code is definitely not as "nice" as I would like it to be, but given the limits of Haskell, I would say it's fine enough.
 
 [VOD](https://youtu.be/bS7x_pKDnlQ)
+
+## Day 3 - Mojo
+**Solution:** [Day3.mojo](/Day3/Day3.mojo)
+
+For no particular reason, I fancied using Mojo over other languages for this problem, although I do appreciate the excuse to use Mojo again (now nightly 1.3.0) since I had last used it when it was still on nightly 1.1.0. I was quite disappointed by how the final code ended up looking, and I think that, regarding Mojo's current state, I see no use-cases at the moment where I would use it when I have C++ or Swift available.
+
+*VOD to be added*
