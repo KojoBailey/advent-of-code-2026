@@ -21,11 +21,13 @@ I could think of a solution to this puzzle where recursion fit quite nicely, so 
 
 [VOD](https://youtu.be/bS7x_pKDnlQ)
 
-## Day 3 - Mojo
+## Day 3 - Mojo🔥️ & Python
 **Solution:** [Day3.mojo](/Day3/Day3.mojo)
 
 For no particular reason, I fancied using Mojo over other languages for this problem, although I do appreciate the excuse to use Mojo again (now nightly 1.3.0) since I had last used it when it was still on nightly 1.1.0. I was quite disappointed by how the final code ended up looking, and I think that, regarding Mojo's current state, I see no use-cases at the moment where I would use it when I have C++ or Swift available.
 
 Interestingly, as this was Mojo nightly 1.3.0, I did manage to encounter a bug with the new `filter` function. More detail can be found on [this issue I created](https://github.com/modular/modular/issues/7990), but essentially, it meant I had to find workaround to using filter (i.e., using a `for` loop manually).
+
+After completing the Mojo implementation, I then translated that script to Python to see how both languages compare (since Mojo calls itself Pythonic). This helped me learn more about Python features I had previously only vaguely heard about, like list and set comprehensions.
 
 [VOD](https://youtu.be/LxkR2wSz_nE)
