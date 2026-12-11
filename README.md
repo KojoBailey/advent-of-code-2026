@@ -30,4 +30,6 @@ Interestingly, as this was Mojo nightly 1.3.0, I did manage to encounter a bug w
 
 After completing the Mojo implementation, I then translated that script to Python to see how both languages compare (since Mojo calls itself Pythonic). This helped me learn more about Python features I had previously only vaguely heard about, like list and set comprehensions.
 
-[VOD](https://youtu.be/LxkR2wSz_nE)
+[Mojo VOD](https://youtu.be/LxkR2wSz_nE)
+
+[Python + fixes to Mojo VOD](https://youtu.be/Zb3PiXDthgY)
