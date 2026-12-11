@@ -20,7 +20,7 @@ struct Point(Hashable & Equatable & ImplicitlyCopyable & Writable):
 		writer.write("({}, {})".format(self.x, self.y))
 
 def loadFileContent(path: Path) raises -> String:
-	return open("./input", "r").read()
+	return open(path, "r").read()
 
 def mapToPoints(map: String) -> Set[Point]:
 	var rows = map.split("\n")
