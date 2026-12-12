@@ -124,11 +124,21 @@ struct Day4 {
 
         print("-- Part 2")
         let bigBarcode = barcodes.concatenated
-        let clock = ContinuousClock()
-        let timeStart = clock.now
         let totalInstructionCount2 = calcMinRequiredInstructions(bigBarcode)
-        let timeElapsed = clock.now - timeStart
         print("Total number of instructions: \(totalInstructionCount2)")
-        print("Calculated in \(timeElapsed).")
+
+        let clock = ContinuousClock()
+        let repetitions = 1000
+        var times = [Duration]()
+        for _ in 0..<repetitions {
+            let timeStart = clock.now
+            _ = calcMinRequiredInstructions(bigBarcode)
+            let timeElapsed = clock.now - timeStart
+            times.append(timeElapsed)
+        }
+        let totalTime = times.reduce(.zero, +)
+        let averageTimeElapsed = totalTime / repetitions
+        print("Total time for \(repetitions) repetitions: \(totalTime)")
+        print("Average time elapsed: \(averageTimeElapsed).")
     }
 }

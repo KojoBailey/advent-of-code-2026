@@ -33,3 +33,21 @@ After completing the Mojo implementation, I then translated that script to Pytho
 [Mojo VOD](https://youtu.be/LxkR2wSz_nE)
 
 [Python + fixes to Mojo VOD](https://youtu.be/Zb3PiXDthgY)
+
+## Day 4 - Swift
+**Solution:** [Day4.swift](/Day4/Day4.swift)
+
+I don't feel motivated to keep using Mojo, and this doesn't seem like the kind of problem that benefits from low-level memory control, so I'm back on Swift for Day 4's solution.
+
+In doing so, I learned that Swift actually supports custom operator definitions, like so:
+```swift
+infix operator &&= : AssignmentPrecedence
+
+extension Bool {
+    static func &&= (lhs: inout Bool, rhs: @autoclosure () -> Bool) {
+        lhs = lhs && rhs()
+    }
+}
+```
+
+Similar to class extensions, I can see why this may be controverisal, but it is undeniably useful for covering cases where the base language for whatever reason just neglected to include operators you'd expect like `&&=`.
