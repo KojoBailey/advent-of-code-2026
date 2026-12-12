@@ -10,6 +10,7 @@ I have no guarantee that I will actually complete all 12 days, but time will tel
 - [Day 2 - Haskell](#day-2---haskell)
 - [Day 3 - Mojo🔥️ & Python](#day-3---mojo%EF%B8%8F--python)
 - [Day 4 - Swift](#day-4---swift)
+- [Day 5 - Swift](#day-5---swift)
 
 ## Day 1 - Swift
 **Solution:** [Day1.swift](/Day1/Day1.swift)
@@ -61,3 +62,10 @@ Similar to class extensions, I can see why this may be controverisal, but it is 
 All-in-all, this was quite an interesting puzzle to solve. In particular, it has interesting implications on how one might implement pattern matching. Can't say I know too much about that at the moment though.
 
 [VOD](https://youtu.be/hO_8-nrqjss)
+
+## Day 5 - Swift
+**Solution:** [Day5.swift](/Day5/Day5.swift)
+
+This one was quite difficult as my first instinct was to use depth-first search. Issue was, I wasn't really conscious of it and thus didn't stop to consider that breadth-first search could be a better option. As such, I hit an issue with using DFS and I confess that I ended up asking Claude for some help, in which it recommended using BFS instead. Otherwise, this was a very interesting puzzle and a good test of combinatorics!
+
+*VOD to be uploaded*
