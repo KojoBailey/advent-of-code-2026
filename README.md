@@ -60,4 +60,4 @@ Similar to class extensions, I can see why this may be controverisal, but it is 
 
 All-in-all, this was quite an interesting puzzle to solve. In particular, it has interesting implications on how one might implement pattern matching. Can't say I know too much about that at the moment though.
 
-*VOD to be uploaded*
+[VOD](https://youtu.be/hO_8-nrqjss)
