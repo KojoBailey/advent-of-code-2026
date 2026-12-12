@@ -8,7 +8,7 @@ I have no guarantee that I will actually complete all 12 days, but time will tel
 **Table of Contents**
 - [Day 1 - Swift](#day-1---swift)
 - [Day 2 - Haskell](#day-2---haskell)
-- [Day 3 - Mojo🔥️ & Python](#day-3---mojo--python)
+- [Day 3 - Mojo🔥️ & Python](#day-3---mojo%EF%B8%8F--python)
 - [Day 4 - Swift](#day-4---swift)
 
 ## Day 1 - Swift
