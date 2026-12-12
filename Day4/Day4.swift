@@ -30,6 +30,12 @@ extension Sequence where Element: Numeric {
     }
 }
 
+extension Sequence where Element: StringProtocol {
+    var concatenated: String {
+        reduce("", +)
+    }
+}
+
 extension Sequence where Element: Hashable {
     var uniqueCount: Int {
         Set(self).count
@@ -52,7 +58,7 @@ func calcMinRequiredInstructions(_ barcode: some StringProtocol) -> Int {
 
     // Minimum is assumed to be uniqueColorCount.
     // Don't bother checking for barcodeLength since it's guaranteed to be true.
-    for sequenceLength in uniqueColorCount..<barcodeLength {
+    outer: for sequenceLength in uniqueColorCount..<barcodeLength {
         var areThereNoConflicts = true
         for idx in 0..<sequenceLength {
             var expectedColor = barcode[idx]
@@ -62,11 +68,12 @@ func calcMinRequiredInstructions(_ barcode: some StringProtocol) -> Int {
                     expectedColor = color
                 }
                 areThereNoConflicts &&= (isWildcard(color) || (color == expectedColor))
+                if areThereNoConflicts == false {
+                    continue outer
+                }
             }
         }
-        if areThereNoConflicts {
-            return sequenceLength
-        }
+        return sequenceLength
     }
     return barcodeLength
 }
@@ -114,5 +121,14 @@ struct Day4 {
         let barcodes = fileContents.lines
         let totalInstructionCount = barcodes.map(calcMinRequiredInstructions).sum
         print("Total number of instructions: \(totalInstructionCount)")
+
+        print("-- Part 2")
+        let bigBarcode = barcodes.concatenated
+        let clock = ContinuousClock()
+        let timeStart = clock.now
+        let totalInstructionCount2 = calcMinRequiredInstructions(bigBarcode)
+        let timeElapsed = clock.now - timeStart
+        print("Total number of instructions: \(totalInstructionCount2)")
+        print("Calculated in \(timeElapsed).")
     }
 }
