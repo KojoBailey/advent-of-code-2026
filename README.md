@@ -5,6 +5,12 @@ My goal with completing these puzzles isn't necessarily to engineer really smart
 
 I have no guarantee that I will actually complete all 12 days, but time will tell...
 
+**Table of Contents**
+- [Day 1 - Swift](#day-1---swift)
+- [Day 2 - Haskell](#day-2---haskell)
+- [Day 3 - Mojo🔥️ & Python](#day-3---mojo--python)
+- [Day 4 - Swift](#day-4---swift)
+
 ## Day 1 - Swift
 **Solution:** [Day1.swift](/Day1/Day1.swift)
 
@@ -51,3 +57,7 @@ extension Bool {
 ```
 
 Similar to class extensions, I can see why this may be controverisal, but it is undeniably useful for covering cases where the base language for whatever reason just neglected to include operators you'd expect like `&&=`.
+
+All-in-all, this was quite an interesting puzzle to solve. In particular, it has interesting implications on how one might implement pattern matching. Can't say I know too much about that at the moment though.
+
+*VOD to be uploaded*
