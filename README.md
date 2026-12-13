@@ -68,4 +68,4 @@ All-in-all, this was quite an interesting puzzle to solve. In particular, it has
 
 This one was quite difficult as my first instinct was to use depth-first search. Issue was, I wasn't really conscious of it and thus didn't stop to consider that breadth-first search could be a better option. As such, I hit an issue with using DFS and I confess that I ended up asking Claude for some help, in which it recommended using BFS instead. Otherwise, this was a very interesting puzzle and a good test of combinatorics!
 
-*VOD to be uploaded*
+[VOD](https://youtu.be/5Qag8N9Wm00)
