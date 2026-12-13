@@ -1,14 +1,18 @@
 #include <algorithm>
 #include <cstdint>
+#include <filesystem>
+#include <fstream>
 #include <functional>
 #include <optional>
 #include <print>
 #include <ranges>
 #include <unordered_map>
 #include <unordered_set>
-#include <utility>
 #include <variant>
 #include <vector>
+
+template<class... Ts>
+struct Overloaded : Ts... { using Ts::operator()...; };
 
 using UInt = std::uint32_t;
 using Size = std::size_t;
@@ -44,6 +48,16 @@ auto test(const TestCase<T>& testCase) -> bool {
     return result;
 }
 
+auto digitToChar(UInt digit) -> char
+{
+	return digit + '0';
+}
+
+auto charToDigit(char c) -> UInt
+{
+	return c - '0';
+}
+
 struct Append {
 	UInt x;
 };
@@ -69,12 +83,30 @@ struct Button {
 		Octal,
 		Backspace
 	> variant;
-};
 
-auto digitToChar(UInt digit) -> char
-{
-	return digit + '0';
-}
+	static auto parse(std::string buttonText) -> Button
+	{
+		if (buttonText[0] == '*') {
+			return Button{Multiply{charToDigit(buttonText[1])}};
+		}
+		if (buttonText[0] == '/') {
+			return Button{Divide{charToDigit(buttonText[1])}};
+		}
+		if (buttonText[1] == '-') {
+			return Button{Replace{
+				/*from=*/charToDigit(buttonText[0]),
+				/*to=*/charToDigit(buttonText[3])
+			}};
+		}
+		if (buttonText == "oct") {
+			return Button{Octal{}};
+		}
+		if (buttonText == "bksp") {
+			return Button{Backspace{}};
+		}
+		return Button{Append{charToDigit(buttonText[0])}};
+	}
+};
 
 void strReplace(std::string& str, char from, char to)
 {
@@ -87,35 +119,35 @@ void strReplace(std::string& str, char from, char to)
 
 auto executeInstruction(Button button, UInt input) -> UInt
 {
-	const auto& variant = button.variant;
-	if (std::holds_alternative<Append>(variant)) {
-		const UInt x = std::get<Append>(variant).x;
-		return (input == 0)
-			? x
-			: std::stoi(std::format("{}{}", input, x));
-	} else if (std::holds_alternative<Multiply>(variant)) {
-		const UInt x = std::get<Multiply>(variant).x;
-		return input * x;
-	} else if (std::holds_alternative<Divide>(variant)) {
-		const UInt x = std::get<Divide>(variant).x;
-		return input / x;
-	} else if (std::holds_alternative<Replace>(variant)) {
-		const UInt from = std::get<Replace>(variant).from;
-		const UInt to = std::get<Replace>(variant).to;
-		std::string str = std::to_string(input);
-		strReplace(str, digitToChar(from), digitToChar(to));
-		return std::stoi(str);
-	} else if (std::holds_alternative<Octal>(variant)) {
-		return std::stoi(std::format("{:o}", input));
-	} else if (std::holds_alternative<Backspace>(variant)) {
-		if (input < 10) {
-			return 0;
-		} else {
+	return button.variant.visit(Overloaded{
+		[&](Append append) -> UInt { 
+			return (input == 0)
+				? append.x
+				: std::stoi(std::format("{}{}", input, append.x));
+		},
+		[&](Multiply multiply) -> UInt {
+			return input * multiply.x;
+		},
+		[&](Divide divide) -> UInt {
+			return input / divide.x;
+		},
+		[&](Replace replace) -> UInt {
 			std::string str = std::to_string(input);
-			return std::stoi(str.substr(0, str.length() - 1));
-		}
-	}
-	std::unreachable();
+			strReplace(str, digitToChar(replace.from), digitToChar(replace.to));
+			return std::stoi(str);
+		},
+		[&](Octal) -> UInt {
+			return std::stoi(std::format("{:o}", input));
+		},
+		[&](Backspace) -> UInt {
+			if (input < 10) {
+				return 0;
+			} else {
+				std::string str = std::to_string(input);
+				return std::stoi(str.substr(0, str.length() - 1));
+			}
+		},
+	});
 }
 
 constexpr UInt microwaveLimit = 9999;
@@ -195,6 +227,14 @@ auto sumAll(Set<UInt> set) -> UInt
 	return std::ranges::fold_left(set, 0, std::plus<UInt>());
 }
 
+auto fetchFileContent(std::filesystem::path path) -> std::string
+{
+	std::ifstream inputFile{path};
+	std::string fileContent;
+	std::getline(inputFile, fileContent);
+	return fileContent;
+}
+
 auto main() -> int
 {
 	UInt passedTestCount = 0;
@@ -209,18 +249,20 @@ auto main() -> int
 
 	std::println();
 
-	// TODO: Read from file rather than hardcoding.
-	const Vector<Button> buttons = {
-		Button{Multiply{9}},
-		Button{Replace{0, 5}},
-		Button{Replace{1, 9}},
-		Button{Multiply{6}},
-		Button{Append{9}},
-		Button{Divide{2}},
-		Button{Append{6}},
-		Button{Octal{}},
-		Button{Backspace{}},
-	};
+	std::string fileContent = fetchFileContent("./input");
+	Vector<Button> buttons;
+	for (Size idx = 0; idx < fileContent.length(); idx++) {
+		auto getCurrentChar = [&] -> char { return fileContent[idx]; };
+		if (getCurrentChar() == '[') {
+			std::string buffer = "";
+			idx++;
+			while (getCurrentChar() != ']') {
+				buffer += getCurrentChar();
+				idx++;
+			}
+			buttons.push_back(Button::parse(buffer));
+		}
+	}
 
 	std::println("-- Part 1 (BFS)");
 	std::println("Sum: {}", sumAll(permutateBFS(buttons, /*maxDepth=*/3)));
