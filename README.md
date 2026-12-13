@@ -10,7 +10,7 @@ I have no guarantee that I will actually complete all 12 days, but time will tel
 - [Day 2 - Haskell](#day-2---haskell)
 - [Day 3 - Mojo🔥️ & Python](#day-3---mojo%EF%B8%8F--python)
 - [Day 4 - Swift](#day-4---swift)
-- [Day 5 - Swift](#day-5---swift)
+- [Day 5 - Swift & C++](#day-5---swift--c)
 
 ## Day 1 - Swift
 **Solution:** [Day1.swift](/Day1/Day1.swift)
@@ -29,7 +29,9 @@ I could think of a solution to this puzzle where recursion fit quite nicely, so 
 [VOD](https://youtu.be/bS7x_pKDnlQ)
 
 ## Day 3 - Mojo🔥️ & Python
-**Solution:** [Day3.mojo](/Day3/Day3.mojo)
+**Mojo Solution:** [Day3.mojo](/Day3/Day3.mojo)
+
+**Python Solution:** [Day3.py](/Day3/Day3.py)
 
 For no particular reason, I fancied using Mojo over other languages for this problem, although I do appreciate the excuse to use Mojo again (now nightly 1.3.0) since I had last used it when it was still on nightly 1.1.0. I was quite disappointed by how the final code ended up looking, and I think that, regarding Mojo's current state, I see no use-cases at the moment where I would use it when I have C++ or Swift available.
 
@@ -63,9 +65,15 @@ All-in-all, this was quite an interesting puzzle to solve. In particular, it has
 
 [VOD](https://youtu.be/hO_8-nrqjss)
 
-## Day 5 - Swift
-**Solution:** [Day5.swift](/Day5/Day5.swift)
+## Day 5 - Swift & C++
+**Swift Solution:** [Day5.swift](/Day5/Day5.swift)
+
+**C++26 Solution:** [Day5.cpp](/Day5/Day5.cpp)
 
 This one was quite difficult as my first instinct was to use depth-first search. Issue was, I wasn't really conscious of it and thus didn't stop to consider that breadth-first search could be a better option. As such, I hit an issue with using DFS and I confess that I ended up asking Claude for some help, in which it recommended using BFS instead. Otherwise, this was a very interesting puzzle and a good test of combinatorics!
 
-[VOD](https://youtu.be/5Qag8N9Wm00)
+Since I had learned about search algorithms in my AI module in my first year of university studying Computer Science BSc, I wanted to try implementing both breadth-first and depth-first search properly in C++ to get a feel for how they work on a more concrete level, since I have in the past only really learned about them abstractly and implemented them in recursively in Haskell. At the moment, the C++ solution doesn't actually read the buttons from the file - instead, I hardcode them - but that's not the focus of me implementing it anyway; I'll finish it off properly if I can be bothered later.
+
+[Swift VOD](https://youtu.be/5Qag8N9Wm00)
+
+*C++ VOD to be uploaded*
