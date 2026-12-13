@@ -1,8 +1,10 @@
 #include <algorithm>
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <print>
 #include <ranges>
+#include <unordered_map>
 #include <unordered_set>
 #include <utility>
 #include <variant>
@@ -16,6 +18,9 @@ using Set = std::unordered_set<T>;
 
 template<typename T>
 using Vector = std::vector<T>;
+
+template<typename K, typename V>
+using Map = std::unordered_map<K, V>;
 
 template<typename T>
 using Maybe = std::optional<T>;
@@ -139,7 +144,6 @@ auto permutateBFS(Vector<Button> buttons, Maybe<UInt> maxDepth = {}) -> Set<UInt
 		// No need to search deeper as no new numbers present themselves
 		// and breadth-first search has exhaustively checked the previous possibilities.
 		if (newInputs.empty()) {
-			std::println("No new inputs for depth {}.", depth);
 			break;
 		}
 		result.insert_range(newInputs);
@@ -151,21 +155,26 @@ auto permutateBFS(Vector<Button> buttons, Maybe<UInt> maxDepth = {}) -> Set<UInt
 
 auto permutateDFS(Vector<Button> buttons, UInt maxDepth) -> Set<UInt>
 {
-	Set<UInt> result;
+	Map<UInt, UInt> result; // number -> depth found
 
-	auto recurse = [&](UInt depth, UInt input)
+	std::invoke([&](this const auto& self, UInt depth, UInt input) -> void
 	{
 		for (Button button : buttons) {
-			// const UInt newInput = executeInstruction(button, input);
-			// if (!result.contains(newInput) && newInput <= 9999) {
-			// 	newInputs.insert(newInput);
-			// }
+			const UInt newInput = executeInstruction(button, input);
+			// Prune this path if a shorter one has already been found.
+			if (result.contains(newInput) && result[newInput] < depth) {
+				continue;
+			}
+			if (newInput <= microwaveLimit) {
+				result[newInput] = depth;
+				if (depth < maxDepth) {
+					self(depth + 1, newInput);
+				}
+			}
 		}
-	};
+	}, /*depth=*/1, /*input=*/0);
 
-	recurse(1, 0);
-
-	return result;
+	return result | std::views::keys | std::ranges::to<Set>();
 }
 
 const std::vector<TestCase<UInt>> testCases = {
@@ -180,6 +189,11 @@ const std::vector<TestCase<UInt>> testCases = {
     TestCase<UInt>{"123 [bksp]", 12,  executeInstruction(Button{Backspace{}}, 123)},
     TestCase<UInt>{"1 [bksp]",   0,   executeInstruction(Button{Backspace{}}, 1)},
 };
+
+auto sumAll(Set<UInt> set) -> UInt
+{
+	return std::ranges::fold_left(set, 0, std::plus<UInt>());
+}
 
 auto main() -> int
 {
@@ -208,15 +222,37 @@ auto main() -> int
 		Button{Backspace{}},
 	};
 
-	std::println("-- Part 1");
-	const Set<UInt> part1Permutations = permutateBFS(buttons, 3);
-	const auto part1Result = std::ranges::fold_left(part1Permutations, 0, std::plus<UInt>());
-	std::println("Sum: {}", part1Result);
+	std::println("-- Part 1 (BFS)");
+	std::println("Sum: {}", sumAll(permutateBFS(buttons, /*maxDepth=*/3)));
 
 	std::println();
 
-	std::println("-- Part 2");
-	const Set<UInt> part2Permutations = permutateBFS(buttons);
-	const auto part2Result = std::ranges::fold_left(part2Permutations, 0, std::plus<UInt>());
-	std::println("Sum: {}", part2Result);
+	std::println("-- Part 1 (DFS)");
+	std::println("Sum: {}", sumAll(permutateDFS(buttons, /*maxDepth=*/3)));
+
+	std::println();
+
+	std::println("-- Part 2 (BFS)");
+	std::println("Sum: {}", sumAll(permutateBFS(buttons)));
+
+	std::println();
+
+	std::println("-- Part 2 (IDS)");
+	UInt previousSum = 0;
+	UInt minimumDepth;
+	for (UInt maxDepth = 1; true; maxDepth++) {
+		const UInt sum = sumAll(permutateDFS(buttons, maxDepth));
+		if (sum == previousSum) {
+			minimumDepth = maxDepth - 1;
+			std::println("Stopped finding new branches after depth {}.", minimumDepth);
+			std::println("Sum of possible numbers = {}", sum);
+			break;
+		}
+		previousSum = sum;
+	}
+
+	std::println();
+
+	std::println("-- Part 2 (DFS with depth {})", minimumDepth);
+	std::println("Sum: {}", sumAll(permutateBFS(buttons, /*maxDepth=*/minimumDepth)));
 }
