@@ -65,21 +65,38 @@ func executeInstructions(_ buttons: [Button]) -> Int {
     }
 }
 
-func permutate(_ buttons: Set<Button>, maxDepth: Int) -> Set<Int> {
+func permutate(_ buttons: Set<Button>, maxDepth: Int? = nil) -> Set<Int> {
+    var result = Set<Int>()
+
     var inputs: Set<Int> = [0]
-    return (1...maxDepth).reduce(into: Set<Int>()) { result, _ in
+    var depth: Int = 1
+    while true {
+        if maxDepth != nil && depth > maxDepth! {
+            break
+        }
+
         var newInputs = Set<Int>()
         for button in buttons {
             for input in inputs {
                 let newInput = executeInstruction(button, input: input)
+                if result.contains(newInput) {
+                    continue
+                }
                 if newInput <= 9999 {
                     newInputs.insert(newInput)
                 }
             }
         }
+        if newInputs.isEmpty {
+            break
+        }
         result.formUnion(newInputs)
         inputs = newInputs
+
+        depth += 1
     }
+
+    return result
 }
 
 let testInputs: [(String, Button, Button)] = [
@@ -159,21 +176,14 @@ struct Day5 {
         let buttonsText = fileContents.trimmingCharacters(in: .whitespacesAndNewlines)
         let buttons = parseButtons(buttonsText)
 
+        print()
+
         print("-- Part 1")
         print(permutate(buttons, maxDepth: 3).reduce(0, +))
 
         print()
 
         print("-- Part 2")
-        var previousSum = 0
-        for maxDepth in 1... {
-            let sum = permutate(buttons, maxDepth: maxDepth).reduce(0, +)
-            if sum == previousSum {
-                print("Stopped finding new branches after depth \(maxDepth - 1).")
-                print("Sum of possible numbers = \(sum)")
-                break
-            }
-            previousSum = sum
-        }
+        print(permutate(buttons).reduce(0, +))
     }
 }
