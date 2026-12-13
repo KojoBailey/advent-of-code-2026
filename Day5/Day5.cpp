@@ -17,6 +17,8 @@ struct Overloaded : Ts... { using Ts::operator()...; };
 using UInt = std::uint32_t;
 using Size = std::size_t;
 
+using String = std::string;
+
 template<typename T>
 using Set = std::unordered_set<T>;
 
@@ -31,7 +33,7 @@ using Maybe = std::optional<T>;
 
 template<typename T>
 struct TestCase {
-	std::string name;
+	String name;
 	T expectedResult;
 	T actualResult;
 };
@@ -48,24 +50,20 @@ auto test(const TestCase<T>& testCase) -> bool {
     return result;
 }
 
-auto digitToChar(UInt digit) -> char
-{
-	return digit + '0';
-}
+auto digitToChar(UInt digit)
+	-> char { return digit + '0'; }
 
-auto charToDigit(char c) -> UInt
-{
-	return c - '0';
-}
+auto charToDigit(char c)
+	-> UInt { return c - '0'; }
 
 struct Append {
-	UInt x;
+	UInt with;
 };
 struct Multiply {
-	UInt x;
+	UInt by;
 };
 struct Divide {
-	UInt x;
+	UInt by;
 };
 struct Replace {
 	UInt from;
@@ -84,13 +82,13 @@ struct Button {
 		Backspace
 	> variant;
 
-	static auto parse(std::string buttonText) -> Button
+	static auto parse(String buttonText) -> Button
 	{
 		if (buttonText[0] == '*') {
-			return Button{Multiply{charToDigit(buttonText[1])}};
+			return Button{Multiply{/*by=*/charToDigit(buttonText[1])}};
 		}
 		if (buttonText[0] == '/') {
-			return Button{Divide{charToDigit(buttonText[1])}};
+			return Button{Divide{/*by=*/charToDigit(buttonText[1])}};
 		}
 		if (buttonText[1] == '-') {
 			return Button{Replace{
@@ -104,17 +102,17 @@ struct Button {
 		if (buttonText == "bksp") {
 			return Button{Backspace{}};
 		}
-		return Button{Append{charToDigit(buttonText[0])}};
+		return Button{Append{/*with=*/charToDigit(buttonText[0])}};
 	}
 };
 
-void strReplace(std::string& str, char from, char to)
+void strReplace(String& str, char from, char to)
 {
-		for (char& c : str) {
-			if (c == from) {
-				c = to;
-			}
+	for (char& c : str) {
+		if (c == from) {
+			c = to;
 		}
+	}
 }
 
 auto executeInstruction(Button button, UInt input) -> UInt
@@ -122,17 +120,17 @@ auto executeInstruction(Button button, UInt input) -> UInt
 	return button.variant.visit(Overloaded{
 		[&](Append append) -> UInt { 
 			return (input == 0)
-				? append.x
-				: std::stoi(std::format("{}{}", input, append.x));
+				? append.with
+				: std::stoi(std::format("{}{}", input, append.with));
 		},
 		[&](Multiply multiply) -> UInt {
-			return input * multiply.x;
+			return input * multiply.by;
 		},
 		[&](Divide divide) -> UInt {
-			return input / divide.x;
+			return input / divide.by;
 		},
 		[&](Replace replace) -> UInt {
-			std::string str = std::to_string(input);
+			String str = std::to_string(input);
 			strReplace(str, digitToChar(replace.from), digitToChar(replace.to));
 			return std::stoi(str);
 		},
@@ -143,7 +141,7 @@ auto executeInstruction(Button button, UInt input) -> UInt
 			if (input < 10) {
 				return 0;
 			} else {
-				std::string str = std::to_string(input);
+				String str = std::to_string(input);
 				return std::stoi(str.substr(0, str.length() - 1));
 			}
 		},
@@ -209,7 +207,7 @@ auto permutateDFS(Vector<Button> buttons, UInt maxDepth) -> Set<UInt>
 	return result | std::views::keys | std::ranges::to<Set>();
 }
 
-const std::vector<TestCase<UInt>> testCases = {
+const Vector<TestCase<UInt>> testCases = {
 	TestCase<UInt>{"0 [9]",      9,   executeInstruction(Button{Append{9}}, 0)},
 	TestCase<UInt>{"5 [9]",      59,  executeInstruction(Button{Append{9}}, 5)},
     TestCase<UInt>{"0 [*9]",     0,   executeInstruction(Button{Multiply{9}}, 0)},
@@ -227,10 +225,10 @@ auto sumAll(Set<UInt> set) -> UInt
 	return std::ranges::fold_left(set, 0, std::plus<UInt>());
 }
 
-auto fetchFileContent(std::filesystem::path path) -> std::string
+auto fetchFileContent(std::filesystem::path path) -> String
 {
 	std::ifstream inputFile{path};
-	std::string fileContent;
+	String fileContent;
 	std::getline(inputFile, fileContent);
 	return fileContent;
 }
@@ -249,12 +247,12 @@ auto main() -> int
 
 	std::println();
 
-	std::string fileContent = fetchFileContent("./input");
+	String fileContent = fetchFileContent("./input");
 	Vector<Button> buttons;
 	for (Size idx = 0; idx < fileContent.length(); idx++) {
 		auto getCurrentChar = [&] -> char { return fileContent[idx]; };
 		if (getCurrentChar() == '[') {
-			std::string buffer = "";
+			String buffer = "";
 			idx++;
 			while (getCurrentChar() != ']') {
 				buffer += getCurrentChar();
