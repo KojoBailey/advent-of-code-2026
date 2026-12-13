@@ -72,7 +72,7 @@ All-in-all, this was quite an interesting puzzle to solve. In particular, it has
 
 This one was quite difficult as my first instinct was to use depth-first search. Issue was, I wasn't really conscious of it and thus didn't stop to consider that breadth-first search could be a better option. As such, I hit an issue with using DFS and I confess that I ended up asking Claude for some help, in which it recommended using BFS instead. Otherwise, this was a very interesting puzzle and a good test of combinatorics!
 
-Since I had learned about search algorithms in my AI module in my first year of university studying Computer Science BSc, I wanted to try implementing both breadth-first and depth-first search properly in C++ to get a feel for how they work on a more concrete level, since I have in the past only really learned about them abstractly and implemented them in recursively in Haskell.
+Since I had learned about search algorithms in my AI module in my first year of university studying Computer Science BSc, I wanted to try implementing both breadth-first and depth-first search properly in C++ to get a feel for how they work on a more concrete level, since I have in the past only really learned about them abstractly and implemented them in recursively in Haskell. At the moment, the C++ solution doesn't actually read the buttons from the file - instead, I hardcode them - but that's not the focus of me implementing it anyway; I'll finish it off properly if I can be bothered later.
 
 [Swift VOD](https://youtu.be/5Qag8N9Wm00)
 
