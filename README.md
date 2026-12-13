@@ -5,6 +5,8 @@ My goal with completing these puzzles isn't necessarily to engineer really smart
 
 I have no guarantee that I will actually complete all 12 days, but time will tell...
 
+I've included so-called "usage" instructions for each solution which are really just the commands that I ran to compile my scripts on Arch Linux. Therefore, they won't actually necessarily work for everyone, but hopefully they give some idea of how to go about compiling/running these.
+
 **Table of Contents**
 - [Day 1 - Swift](#day-1---swift)
 - [Day 2 - Haskell](#day-2---haskell)
@@ -15,6 +17,13 @@ I have no guarantee that I will actually complete all 12 days, but time will tel
 ## Day 1 - Swift
 **Solution:** [Day1.swift](/Day1/Day1.swift)
 
+**Usage:**
+```bash
+cd Day1
+swiftc -parse-as-library Day1.swift -o Day1
+./Day1
+```
+
 I was initially going to use Haskell, but upon realising I wanted to use a map, I decided I couldn't be arsed to deal with Haskell's immutability. So I instead opted to use **Swift**, a language which I've only started learning recently and want more excuses to use as it is one of the 3 languages I actually enjoy using alongside C++ and Mojo at the moment.
 
 [Part 1 VOD](https://youtu.be/43KTdfyIO3o)
@@ -24,6 +33,14 @@ I was initially going to use Haskell, but upon realising I wanted to use a map, 
 ## Day 2 - Haskell
 **Solution:** [Day2.hs](/Day2/Day2.hs)
 
+**Usage:** (`ghc` wasn't working for me, so I lazily used `ghci` instead)
+```bash
+cd Day2
+ghci
+ghci> :l Day2
+ghci> main
+```
+
 I could think of a solution to this puzzle where recursion fit quite nicely, so I've used this as an opportunity to use Haskell. The code is definitely not as "nice" as I would like it to be, but given the limits of Haskell, I would say it's fine enough.
 
 [VOD](https://youtu.be/bS7x_pKDnlQ)
@@ -31,7 +48,21 @@ I could think of a solution to this puzzle where recursion fit quite nicely, so 
 ## Day 3 - Mojo🔥️ & Python
 **Mojo Solution:** [Day3.mojo](/Day3/Day3.mojo)
 
+**Usage:** (ensure you are on at least v1.3.0 of the Mojo compiler)
+```bash
+cd Day3
+mojo build Day3.mojo -o Day3
+./Day3
+```
+
 **Python Solution:** [Day3.py](/Day3/Day3.py)
+
+**Usage:**
+```bash
+cd Day3
+python3 Day3
+./Day3
+```
 
 For no particular reason, I fancied using Mojo over other languages for this problem, although I do appreciate the excuse to use Mojo again (now nightly 1.3.0) since I had last used it when it was still on nightly 1.1.0. I was quite disappointed by how the final code ended up looking, and I think that, regarding Mojo's current state, I see no use-cases at the moment where I would use it when I have C++ or Swift available.
 
@@ -45,6 +76,13 @@ After completing the Mojo implementation, I then translated that script to Pytho
 
 ## Day 4 - Swift
 **Solution:** [Day4.swift](/Day4/Day4.swift)
+
+**Usage:**
+```bash
+cd Day4
+swiftc -parse-as-library Day4.swift -o Day4
+./Day4
+```
 
 I don't feel motivated to keep using Mojo, and this doesn't seem like the kind of problem that benefits from low-level memory control, so I'm back on Swift for Day 4's solution.
 
@@ -68,7 +106,21 @@ All-in-all, this was quite an interesting puzzle to solve. In particular, it has
 ## Day 5 - Swift & C++
 **Swift Solution:** [Day5.swift](/Day5/Day5.swift)
 
+**Usage:** (compile with `-O` flag for optimisations to be enabled)
+```bash
+cd Day5
+swiftc -O -parse-as-library Day5.swift -o Day5
+./Day5
+```
+
 **C++26 Solution:** [Day5.cpp](/Day5/Day5.cpp)
+
+**Usage:** (compile with `-O3` flag for the strongest optimisations to be enabled)
+```bash
+cd Day5
+clang++ Day5.cpp -o Day5 -std=c++26 -O3
+./Day5
+```
 
 This one was quite difficult as my first instinct was to use depth-first search. Issue was, I wasn't really conscious of it and thus didn't stop to consider that breadth-first search could be a better option. As such, I hit an issue with using DFS and I confess that I ended up asking Claude for some help, in which it recommended using BFS instead. Otherwise, this was a very interesting puzzle and a good test of combinatorics!
 
