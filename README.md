@@ -13,6 +13,7 @@ I've included so-called "usage" instructions for each solution which are really 
 - [Day 3 - Mojo🔥️ & Python](#day-3---mojo%EF%B8%8F--python)
 - [Day 4 - Swift](#day-4---swift)
 - [Day 5 - Swift & C++](#day-5---swift--c)
+- [Day 6 - C++](#day-6---c)
 
 ## Day 1 - Swift
 **Solution:** [Day1.swift](/Day1/Day1.swift)
@@ -128,6 +129,24 @@ Since I had learned about search algorithms in my AI module in my first year of 
 
 [Swift VOD](https://youtu.be/5Qag8N9Wm00)
 
-[C++ VOD](https://youtu.be/JkA1zRLLMG0)
+[C++ VOD 1](https://youtu.be/JkA1zRLLMG0)
 
 [C++ VOD 2](https://youtu.be/nnTnuNRu9QU)
+
+## Day 6 - C++
+**Solution (unfinished):** [Day6.cpp](/Day6/Day6.cpp)
+
+**Usage:** (compile with `-O3` flag for the strongest optimisations to be enabled)
+```bash
+cd Day6
+clang++ Day6.cpp -o Day6 -std=c++26 -O3
+./Day6
+```
+
+This one was very interesting as I was able to think of a solution fairly quickly, whereas implementing said solution was a whole other matter and took (and is continuing to take) quite a while. I chose C++ as I wanted more explicit control of reference (class) vs data (struct) types, although I ended up using indices instead of references anyway, so it can be argued that wasn't that important. Either way, I do like writing C++, so I can't complain.
+
+Part 2 is yet to be finished...
+
+[VOD 1](https://youtu.be/5Qag8N9Wm00)
+
+*VOD 2 to be uploaded*
