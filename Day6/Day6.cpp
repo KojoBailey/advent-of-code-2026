@@ -1,10 +1,17 @@
 #include <array>
+#include <cmath>
 #include <filesystem>
 #include <fstream>
+#include <iostream>
 #include <print>
 #include <ranges>
+#include <string_view>
+#include <tuple>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
+
+using Size = std::size_t;
 
 using IFstream = std::ifstream;
 
@@ -16,10 +23,20 @@ using Vector = std::vector<T>;
 template<typename T, std::size_t N>
 using Array = std::array<T, N>;
 
+template<typename ...T>
+using Tuple = std::tuple<T...>;
+
+template<typename A, typename B>
+using Pair = Tuple<A, B>;
+
 using String = std::string;
+using StringView = std::string_view;
 
 template<typename K, typename V>
 using Map = std::unordered_map<K, V>;
+
+template<typename T>
+using Set = std::unordered_set<T>;
 
 using NodeId = int;
 
@@ -38,7 +55,7 @@ auto loadFileContentLines(const Path& path) -> Vector<String>
 
 struct Node {
 	NodeId id;
-	Vector<NodeId> connections;
+	Set<NodeId> connections;
 
 	auto operator==(const Node& other) const -> bool
 	{
@@ -78,32 +95,87 @@ auto parseNodes(const Vector<String>& strings) -> Map<NodeId, Node>
 				++idx;
 			}
 			const NodeId connection = std::stoi(string.substr(startIdx, idx - startIdx));
-			node.connections.push_back(connection);
+			node.connections.insert(connection);
 			result[connection].id = connection;
-			result[connection].connections.push_back(id);
+			result[connection].connections.insert(id);
 			++idx;
 		}
 	}
 	return std::move(result);
 }
 
-auto main() -> int
+auto findAnyCorner(const Map<NodeId, Node>& nodes) -> NodeId
 {
-	const Vector<String> fileContent = loadFileContentLines(/*path=*/"./input");
-	Map<NodeId, Node> nodes = parseNodes(fileContent);
-
-	Array<NodeId, 4> corners; // A square has only 4 corners.
-	std::size_t idx = 0;
 	for (const auto& [_, node] : nodes) {
 		if (node.connections.size() == 2) {
-			corners[idx++] = node.id;
-			if (idx >= corners.size()) {
+			return node.id;
+		}
+	}
+	std::println(std::cerr, "No corners found.");
+	return 0;
+}
+
+auto calcSquareWidth(const Map<NodeId, Node>& nodes) -> Size
+{
+	return std::sqrt(nodes.size());
+}
+
+auto traverseDiagonally(const Map<NodeId, Node>& nodes, NodeId startingCorner, Size steps) -> NodeId
+{
+	NodeId currentNode = startingCorner;
+	Set<NodeId> visitedNodes;
+	for (Size step = 0; step < steps; ++step) {
+		const Vector<NodeId> connections = nodes.at(currentNode).connections | std::ranges::to<Vector>();
+		NodeId connection1;
+		NodeId connection2;
+		for (NodeId connection : connections) {
+			if (not visitedNodes.contains(connection)) {
+				connection1 = connection;
+				visitedNodes.insert(connection);
+				break;
+			}
+		}
+		for (NodeId connection : connections) {
+			if (not visitedNodes.contains(connection)) {
+				connection2 = connection;
+				visitedNodes.insert(connection);
+				break;
+			}
+		}
+		for (NodeId connection : nodes.at(connection1).connections) {
+			if (visitedNodes.contains(connection)) {
+				continue;
+			}
+			if (nodes.at(connection2).connections.contains(connection) and connection != currentNode) {
+				currentNode = connection;
 				break;
 			}
 		}
 	}
+	return currentNode;
+}
 
-	for (NodeId id : corners) {
-		std::println("{}", id);
-	}
+auto findCenterNode(const Map<NodeId, Node>& nodes) -> NodeId
+{
+	const NodeId corner = findAnyCorner(nodes);
+	const Size squareWidth = calcSquareWidth(nodes);
+	return traverseDiagonally(nodes, /*startingCorner=*/corner, /*steps=*/squareWidth / 2);
+}
+
+const Vector<String> testInput = {
+	"7-8",
+	"6-9,8",
+	"1-4,6",
+	"5-7,6,2",
+	"9-2,4",
+	"3-1",
+	"8-3",
+};
+
+auto main() -> int
+{
+	const Vector<String> fileContent = loadFileContentLines(/*path=*/"./input");
+	Map<NodeId, Node> nodes = parseNodes(testInput);
+	const NodeId center = findCenterNode(nodes);
+	std::println("Centre of square found at node ID: {}", center);
 };
