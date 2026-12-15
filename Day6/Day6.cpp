@@ -3,6 +3,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <optional>
 #include <print>
 #include <ranges>
 #include <string_view>
@@ -16,6 +17,9 @@ using Size = std::size_t;
 using IFstream = std::ifstream;
 
 using Path = std::filesystem::path;
+
+template<typename T>
+using Maybe = std::optional<T>;
 
 template<typename T>
 using Vector = std::vector<T>;
@@ -38,9 +42,24 @@ using Map = std::unordered_map<K, V>;
 template<typename T>
 using Set = std::unordered_set<T>;
 
+template<typename T>
+struct Vec2 {
+	T x;
+	T y;
+};
+
+template<typename T>
+struct std::formatter<Vec2<T>> : std::formatter<String> {
+	auto format(const Vec2<T>& vec2, std::format_context& context) const
+	{
+		return std::formatter<String>::format(
+			std::format("({}, {})", vec2.x, vec2.y), context);
+	}
+};
+
 using NodeId = int;
 
-auto loadFileContentLines(const Path& path) -> Vector<String>
+[[nodiscard]] auto loadFileContentLines(const Path& path) -> Vector<String>
 {
 	IFstream file{path};
 	Vector<String> fileContent;
@@ -55,6 +74,7 @@ auto loadFileContentLines(const Path& path) -> Vector<String>
 
 struct Node {
 	NodeId id;
+	Maybe<Vec2<Size>> position;
 	Set<NodeId> connections;
 
 	auto operator==(const Node& other) const -> bool
@@ -77,7 +97,7 @@ struct std::formatter<Node> : std::formatter<String> {
 	}
 };
 
-auto parseNodes(const Vector<String>& strings) -> Map<NodeId, Node>
+[[nodiscard]] auto parseNodes(const Vector<String>& strings) -> Map<NodeId, Node>
 {
 	Map<NodeId, Node> result;
 	for (auto string : strings) {
@@ -104,7 +124,7 @@ auto parseNodes(const Vector<String>& strings) -> Map<NodeId, Node>
 	return std::move(result);
 }
 
-auto findAnyCorner(const Map<NodeId, Node>& nodes) -> NodeId
+[[nodiscard]] auto findAnyCorner(const Map<NodeId, Node>& nodes) -> NodeId
 {
 	for (const auto& [_, node] : nodes) {
 		if (node.connections.size() == 2) {
@@ -115,12 +135,12 @@ auto findAnyCorner(const Map<NodeId, Node>& nodes) -> NodeId
 	return 0;
 }
 
-auto calcSquareWidth(const Map<NodeId, Node>& nodes) -> Size
+[[nodiscard]] auto calcSquareWidth(const Map<NodeId, Node>& nodes) -> Size
 {
 	return std::sqrt(nodes.size());
 }
 
-auto traverseDiagonally(const Map<NodeId, Node>& nodes, NodeId startingCorner, Size steps) -> NodeId
+[[nodiscard]] auto traverseDiagonally(const Map<NodeId, Node>& nodes, NodeId startingCorner, Size steps) -> NodeId
 {
 	NodeId currentNode = startingCorner;
 	Set<NodeId> visitedNodes;
@@ -155,11 +175,31 @@ auto traverseDiagonally(const Map<NodeId, Node>& nodes, NodeId startingCorner, S
 	return currentNode;
 }
 
-auto findCenterNode(const Map<NodeId, Node>& nodes) -> NodeId
+[[nodiscard]] auto findCenterNode(const Map<NodeId, Node>& nodes) -> NodeId
 {
 	const NodeId corner = findAnyCorner(nodes);
 	const Size squareWidth = calcSquareWidth(nodes);
 	return traverseDiagonally(nodes, /*startingCorner=*/corner, /*steps=*/squareWidth / 2);
+}
+
+enum Direction {
+	Right, // +x
+	Left,  // -x
+	Down,  // +y
+	Up,    // -y
+};
+
+// Returns the respective direction that each connection to the origin is in.
+[[nodiscard]] auto orientate(const Map<NodeId, Node>& nodes,
+	NodeId origin, NodeId reference) -> Map<NodeId, Direction>
+{
+	 return {};
+}
+
+[[nodiscard]] auto findPosition(const Map<NodeId, Node>& nodes,
+	NodeId target, NodeId reference, Map<NodeId, Direction> directions) -> Vec2<Size>
+{
+	return {0, 0};
 }
 
 const Vector<String> testInput = {
@@ -176,6 +216,18 @@ auto main() -> int
 {
 	const Vector<String> fileContent = loadFileContentLines(/*path=*/"./input");
 	Map<NodeId, Node> nodes = parseNodes(testInput);
+
+	std::println("-- Part 1");
 	const NodeId center = findCenterNode(nodes);
 	std::println("Centre of square found at node ID: {}", center);
+
+	std::println();
+
+	std::println("-- Part 2");
+	nodes[1].position = {47, 30};
+	nodes[2].position = {29, 59};
+	nodes[3].position = {56, 35}; // Not actually needed.
+	Map<NodeId, Direction> directions = orientate(nodes, /*origin=*/1, /*reference=*/2);
+	Vec2<Size> positionOf2026 = findPosition(nodes, /*target=*/2026, /*reference=*/1, directions);
+	std::println("Calculated 2026 to be at: {}", positionOf2026);
 };
