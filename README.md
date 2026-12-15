@@ -147,6 +147,6 @@ This one was very interesting as I was able to think of a solution fairly quickl
 
 Part 2 is yet to be finished...
 
-[VOD 1](https://youtu.be/5Qag8N9Wm00)
+[VOD 1](https://youtu.be/ZYDJNNB39As)
 
 *VOD 2 to be uploaded*
