@@ -151,4 +151,4 @@ Also, the solutions are found surprisingly quickly. Compiling with optimisations
 
 [VOD 1](https://youtu.be/ZYDJNNB39As)
 
-*VOD 2 to be uploaded*
+[VOD 2](https://youtu.be/KsHpeJMFtXc)
