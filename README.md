@@ -134,18 +134,20 @@ Since I had learned about search algorithms in my AI module in my first year of 
 [C++ VOD 2](https://youtu.be/nnTnuNRu9QU)
 
 ## Day 6 - C++
-**Solution (unfinished):** [Day6.cpp](/Day6/Day6.cpp)
+**Solution:** [Day6.cpp](/Day6/Day6.cpp)
 
-**Usage:** (compile with `-O3` flag for the strongest optimisations to be enabled)
+**Usage:**
 ```bash
 cd Day6
-clang++ Day6.cpp -o Day6 -std=c++26 -O3
+clang++ Day6.cpp -o Day6 -std=c++26
 ./Day6
 ```
 
 This one was very interesting as I was able to think of a solution fairly quickly, whereas implementing said solution was a whole other matter and took (and is continuing to take) quite a while. I chose C++ as I wanted more explicit control of reference (class) vs data (struct) types, although I ended up using indices instead of references anyway, so it can be argued that wasn't that important. Either way, I do like writing C++, so I can't complain.
 
-Part 2 is yet to be finished...
+Implementing the solution to part 2 was particularly interesting. Although it is difficult to create tests for this puzzle as that would entail doing a bunch of complex calculations to reveal large parts of the entire grid, it was enough for me to have a clear enough understanding of my solution and to have the ability to clearly express my solution in code for me to stay on top of everything and be confident that what I was writing was correct. And I think that is a testament to C++ and how it lets me write code that I actually like and can fairly easily understand. Of course, that is not to say that C++ is perfect, but I do find it more powerful than other currently existing languages in that respect.
+
+Also, the solutions are found surprisingly quickly. Compiling with optimisations isn't at all necessary.
 
 [VOD 1](https://youtu.be/ZYDJNNB39As)
 
