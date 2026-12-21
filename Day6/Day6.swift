@@ -12,9 +12,15 @@ extension Dictionary {
     }
 }
 
-struct Point2D: Hashable {
-    var x: Int = 0
-    var y: Int = 0
+extension Set {
+    func forceIndex(_ index: Int) -> Element {
+        self[self.index(self.startIndex, offsetBy: index)]
+    }
+}
+
+enum RecurseStatus {
+    case Continue
+    case Break
 }
 
 enum Direction {
@@ -33,11 +39,27 @@ enum Direction {
     }
 }
 
+struct Point2D: Hashable {
+    var x: Int = 0
+    var y: Int = 0
+
+    func advanced(direction: Direction) -> Point2D {
+        var result = self
+        switch direction {
+            case .Right: result.x += 1
+            case .Left:  result.x -= 1
+            case .Down:  result.y += 1
+            case .Up:    result.y -= 1
+        }
+        return result
+    }
+}
+
 class Node {
     var id: Int
     var connections = Set<Int>()
     var position: Point2D?
-    var directions: [Direction: Int]?
+    var directions = [Direction: Int]()
 
     var isCorner: Bool {
         connections.count == 2
@@ -49,6 +71,10 @@ class Node {
 
     var hasPosition: Bool {
         position != nil
+    }
+
+    var hasDirections: Bool {
+        !directions.isEmpty
     }
 
     init(_ id: Int) {
@@ -68,6 +94,14 @@ class Grid {
         parse(input)
     }
 
+    subscript(_ nodeId: Int) -> Node {
+        self.get(nodeId)
+    }
+
+    func get(_ nodeId: Int) -> Node {
+        nodes[nodeId]!
+    }
+
     func getOrCreate(_ nodeId: Int) -> Node {
         if let node = nodes[nodeId] {
             return node
@@ -78,8 +112,7 @@ class Grid {
     }
 
     func parse(_ input: String) {
-        let lines = input.lines
-        for line in lines {
+        for line in input.lines {
             let components = line.split(separator: "-")
             let mainNode = Int(components[0])!
             let connections: [Int] = components[1].split(separator: ",").map({ Int($0)! })
@@ -97,172 +130,103 @@ class Grid {
     func findCenter() -> Int {
         var currentNode = findAnyCorner()
         var visitedNodes = Set<Int>()
-
         for _ in 0..<(length/2) {
-            let newConnections = Array<Int>(nodes[currentNode]!.connections
-                .filter({ !visitedNodes.contains($0) }))
+            let newConnections = get(currentNode).connections
+                .filter({ !visitedNodes.contains($0) })
             assert(newConnections.count == 2, "Count = \(newConnections.count)")
             visitedNodes.formUnion(newConnections)
-            let nextConnections1 = nodes[newConnections[0]]!.connections
-            let nextConnections2 = nodes[newConnections[1]]!.connections
+            let nextConnections1 = get(newConnections.forceIndex(0)).connections
+            let nextConnections2 = get(newConnections.forceIndex(1)).connections
             currentNode = nextConnections1.intersection(nextConnections2)
                 .filter({ $0 != currentNode })
-                .first! // There should only be one element.
+                .first!
         }
-
         return currentNode
     }
 
-    func hasNoMutualConnections(_ idA: Int, _ idB: Int, excluding exceptions: Set<Int> = []) -> Bool {
-        let nodeA: Node = nodes[idA]!
-        let nodeB: Node = nodes[idB]!
-        return nodeA.connections.intersection(nodeB.connections) == exceptions
+    func hasNoMutualConnections(_ nodeA: Int, _ nodeB: Int, excluding exceptions: Set<Int> = []) -> Bool {
+        get(nodeA).connections.intersection(get(nodeB).connections) == exceptions
     }
 
-    func getOppositeNode(of target: Int, relativeTo pivot: Int) -> Int? {
-        nodes[pivot]!.connections
-            .filter({ hasNoMutualConnections($0, target, excluding: [pivot]) })
-            .first
-    }
-
-    func travelStraightOnce(from currentId: Int, withRespectTo previousId: Int) -> Int? {
-        nodes[currentId]!.connections
+    func stepStraight(from currentId: Int, withRespectTo previousId: Int) -> Int? {
+        get(currentId).connections
             .filter({ hasNoMutualConnections($0, previousId, excluding: [currentId]) })
             .first
     }
 
-    func raycast(from start: Int, towards next: Int) -> [Int] {
-        var path: [Int] = [next]
+    func getOppositeNode(of target: Int, relativeTo pivot: Int) -> Int? {
+        // Essentially, step backwards.
+        stepStraight(from: target, withRespectTo: pivot)
+    }
 
-        var previous = start
-        var current = next
-        while true {
-            let next: Int? = travelStraightOnce(from: current, withRespectTo: previous)
-            if next == nil {
-                return path
-            }
-            previous = current
-            current = next!
-            path.append(current)
+    func repeatUntilEdge(previous: Int, current: Int, _ action: (Int, Int, Int) -> RecurseStatus) {
+        guard let next = stepStraight(from: current, withRespectTo: previous) else { return }
+        let recurseStatus = action(previous, current, next)
+        if recurseStatus == .Break {
+            return
         }
+        repeatUntilEdge(previous: current, current: next, action)
+    }
 
+    func raycast(from start: Int, towards connection: Int) -> [Int] {
+        var path: [Int] = [connection]
+        repeatUntilEdge(previous: start, current: connection) { _, _, next in
+            path.append(next)
+            return .Continue
+        }
         return path
     }
 
     func raycastPositions(from origin: Int) {
-        let originNode = nodes[origin]!
-        assert(originNode.hasPosition)
-        assert(originNode.directions != nil)
+        assert(get(origin).hasPosition && get(origin).hasDirections)
 
-        for (direction, connection) in originNode.directions! {
-            var previous = origin
-            var current = connection
-            var currentPosition = originNode.position!
-            switch direction {
-            case .Right: currentPosition.x += 1
-            case .Left:  currentPosition.x -= 1
-            case .Down:  currentPosition.y += 1
-            case .Up:    currentPosition.y -= 1
-            }
-            while true {
-                switch direction {
-                case .Right: currentPosition.x += 1
-                case .Left:  currentPosition.x -= 1
-                case .Down:  currentPosition.y += 1
-                case .Up:    currentPosition.y -= 1
-                }
-                let next: Int? = travelStraightOnce(from: current, withRespectTo: previous)
-                if next == nil {
-                    break
-                }
-                nodes[next!]!.position = currentPosition
-                previous = current
-                current = next!
+        for (direction, connection) in get(origin).directions {
+            get(connection).position = get(origin).position!.advanced(direction: direction)
+            repeatUntilEdge(previous: origin, current: connection) { _, current, next in
+                get(next).position = get(current).position!.advanced(direction: direction)
+                return .Continue
             }
         }
     }
 
     func orientate(_ target: Int, reference: Int) {
-        let origin = nodes[target]!
-        let referenceNode = nodes[reference]!
-        origin.directions = [:]
-        let xDifference = origin.position!.x - referenceNode.position!.x
-        let yDifference = origin.position!.y - referenceNode.position!.y
-
-        var rays = Set<[Int: Int]>()
-        for connection in origin.connections {
-            let ray = raycast(from: target, towards: connection)
-            var map = [Int: Int]()
-            var distance = 1
-            for node in ray {
-                map[node] = distance
-                distance += 1
-            }
-            rays.insert(map)
-        }
-
-        for connection in referenceNode.connections {
-            var previous = referenceNode.id
-            var current = connection
-            scanForIntersection: while true {
-                let next: Int? = travelStraightOnce(from: current, withRespectTo: previous)
-                let didHitEdge = (next == nil)
-                if didHitEdge {
-                    break
+        let xDifference = get(target).position!.x - get(reference).position!.x
+        let yDifference = get(target).position!.y - get(reference).position!.y
+        var rays = get(target).connections.map({ raycast(from: target, towards: $0) })
+        for connection in get(reference).connections {
+            repeatUntilEdge(previous: reference, current: connection) { _, current, _ in
+                guard let ray = rays.first(where: { $0.contains(current) }) else { return .Continue }
+                let offset = ray.firstIndex(of: current)! + 1
+                let direction: Direction = if offset == abs(xDifference) {
+                    (xDifference > 0) ? .Left : .Right
+                } else /* offset == abs(yDifference) */ {
+                    (yDifference > 0) ? .Up : .Down
                 }
-                previous = current
-                current = next!
-                
-                for ray in rays {
-                    if !ray.containsKey(current) {
-                        continue
-                    }
-                    let offset = ray[current]!
-                    let direction: Direction = if offset == abs(xDifference) {
-                        (xDifference > 0) ? .Left : .Right
-                    } else /* offset == abs(yDifference) */ {
-                        (yDifference > 0) ? .Up : .Down
-                    }
-                    let leadingConnection = ray.first(where: { $0.value == 1 })!.key
-                    origin.directions![direction] = leadingConnection
-                    origin.directions![direction.opposite] = getOppositeNode(of: leadingConnection, relativeTo: origin.id)
-                    rays.remove(ray)
-                    break scanForIntersection
-                }
+                let leadingConnection = ray.first!
+                let oppositeConnection = getOppositeNode(of: leadingConnection, relativeTo: target)
+                get(target).directions[direction] = leadingConnection
+                get(target).directions[direction.opposite] = oppositeConnection
+                rays.remove(at: rays.firstIndex(of: ray)!)
+                return .Break
             }
         }
     }
 
     func findPosition(_ target: Int, reference: Int) {
-        let targetNode: Node = nodes[target]!
-        let referenceNode: Node = nodes[reference]!
-
         raycastPositions(from: reference)
 
         var intersections = Set<Point2D>()
-        for connection in targetNode.connections {
-            var previous = target
-            var current = connection
-            scanForIntersection: while true {
-                let next: Int? = travelStraightOnce(from: current, withRespectTo: previous)
-                let didHitEdge = (next == nil)
-                if didHitEdge {
-                    break
-                }
-                previous = current
-                current = next!
-
-                let currentNode = nodes[current]!
-                if currentNode.hasPosition {
-                    intersections.insert(currentNode.position!)
-                    break scanForIntersection
-                }
+        for connection in get(target).connections {
+            repeatUntilEdge(previous: target, current: connection) { _, _, next in
+                guard get(next).hasPosition else { return .Continue }
+                intersections.insert(get(next).position!)
+                return .Break
             }
         }
 
-        targetNode.position = Point2D()
-        targetNode.position!.x = intersections.filter({ $0.x != referenceNode.position!.x }).first!.x
-        targetNode.position!.y = intersections.filter({ $0.y != referenceNode.position!.y }).first!.y
+        get(target).position = Point2D(
+            x: intersections.filter({ $0.x != get(reference).position!.x }).first!.x,
+            y: intersections.filter({ $0.y != get(reference).position!.y }).first!.y )
     }
 }
 
@@ -286,11 +250,11 @@ class Day6 {
         print()
 
         print("-- Part 2")
-        grid.nodes[1]!.position = Point2D(x: 47, y: 30)
-        grid.nodes[2]!.position = Point2D(x: 29, y: 59)
-        grid.nodes[3]!.position = Point2D(x: 56, y: 35)
+        grid[1].position = Point2D(x: 47, y: 30)
+        grid[2].position = Point2D(x: 29, y: 59)
+        grid[3].position = Point2D(x: 56, y: 35)
         grid.orientate(1, reference: 2)
         grid.findPosition(2026, reference: 1)
-        print("Position of 2026: \(grid.nodes[2026]!.position!)")
+        print("Position of 2026: \(grid[2026].position!)")
     }
 }
