@@ -13,7 +13,7 @@ I've included so-called "usage" instructions for each solution which are really 
 - [Day 3 - Mojo🔥️ & Python](#day-3---mojo%EF%B8%8F--python)
 - [Day 4 - Swift](#day-4---swift)
 - [Day 5 - Swift & C++](#day-5---swift--c)
-- [Day 6 - C++](#day-6---c)
+- [Day 6 - C++ & Swift](#day-6---c--swift)
 
 ## Day 1 - Swift
 **Solution:** [Day1.swift](/Day1/Day1.swift)
@@ -133,13 +133,22 @@ Since I had learned about search algorithms in my AI module in my first year of 
 
 [C++ VOD 2](https://youtu.be/nnTnuNRu9QU)
 
-## Day 6 - C++
-**Solution:** [Day6.cpp](/Day6/Day6.cpp)
+## Day 6 - C++ & Swift
+**C++26 Solution:** [Day6.cpp](/Day6/Day6.cpp)
 
 **Usage:**
 ```bash
 cd Day6
 clang++ Day6.cpp -o Day6 -std=c++26
+./Day6
+```
+
+**Swift Solution:** [Day6.swift](/Day6/Day6.swift)
+
+**Usage:**
+```bash
+cd Day6
+swiftc -parse-as-library Day6.swift -o Day6
 ./Day6
 ```
 
@@ -149,6 +158,10 @@ Implementing the solution to part 2 was particularly interesting. Although it is
 
 Also, the solutions are found surprisingly quickly. Compiling with optimisations isn't at all necessary.
 
-[VOD 1](https://youtu.be/ZYDJNNB39As)
+After completing the C++ solution, I learned of a better solution for part 2 that utilises intersecting points via raycasting. Rather than implement this in C++ however, I re-implemented all of part 1 and then did part 2 with the new method in Swift.
 
-[VOD 2](https://youtu.be/KsHpeJMFtXc)
+[C++ VOD 1](https://youtu.be/ZYDJNNB39As)
+
+[C++ VOD 2](https://youtu.be/KsHpeJMFtXc)
+
+[Swift](TBA)
