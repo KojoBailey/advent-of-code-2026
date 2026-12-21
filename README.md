@@ -164,4 +164,4 @@ After completing the C++ solution, I learned of a better solution for part 2 tha
 
 [C++ VOD 2](https://youtu.be/KsHpeJMFtXc)
 
-[Swift](TBA)
+[Swift VOD](https://youtu.be/6G1pQtGR7gI)
