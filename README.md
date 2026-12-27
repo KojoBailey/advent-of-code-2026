@@ -14,6 +14,7 @@ I've included so-called "usage" instructions for each solution which are really 
 - [Day 4 - Swift](#day-4---swift)
 - [Day 5 - Swift & C++](#day-5---swift--c)
 - [Day 6 - C++ & Swift](#day-6---c--swift)
+- [Day 7 - Swift](#day-7---swift)
 
 ## Day 1 - Swift
 **Solution:** [Day1.swift](/Day1/Day1.swift)
@@ -165,3 +166,17 @@ After completing the C++ solution, I learned of a better solution for part 2 tha
 [C++ VOD 2](https://youtu.be/KsHpeJMFtXc)
 
 [Swift VOD](https://youtu.be/6G1pQtGR7gI)
+
+## Day 7 - Swift
+**Solution:** [Day7.swift](/Day7/Day7.swift)
+
+**Usage:**
+```bash
+cd Day7
+swiftc -parse-as-library Day7.swift -o Day7
+./Day7
+```
+
+I managed to solve part 1 without much difficulty, although solving part 2 is proving to be a lot more complicated - at least, I haven't found a nice solution yet. Until I do find a solution, only part 1 is solved so far.
+
+[VOD](https://youtu.be/TBD)
